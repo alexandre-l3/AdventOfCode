@@ -1,4 +1,7 @@
 bin/
+!/2026/bin/
+/2026/_build/
+/2026/inputs/
 obj/
 /packages/
 riderModule.iml
