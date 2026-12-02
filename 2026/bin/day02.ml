@@ -19,25 +19,23 @@ let pt1 () =
   let _line =
     In_channel.with_open_text "inputs/day02.txt" In_channel.input_line
   in
-  let program = Option.get _line |> String.to_seq |> List.of_seq in
-  string_of_int (execute program)
+  Option.get _line |> String.to_seq |> List.of_seq |> execute |> string_of_int
 
 let pt2 () =
   let _line =
     In_channel.with_open_text "inputs/day02.txt" In_channel.input_line
   in
-  let program = Option.get _line |> String.to_seq |> List.of_seq in
-  let frequencies =
-    List.fold_left
+  Option.get _line
+  |> String.to_seq
+  |> List.of_seq
+  |> List.fold_left
       (fun acc l ->
         CharMap.update l
           (function
             | None -> Some 1
             | Some n -> Some (n + 1))
           acc)
-      CharMap.empty program
-  in
-  frequencies
+      CharMap.empty
   |> CharMap.bindings
   |> List.sort (fun (a, _) (b, _) ->
       Int.compare (distance 'r' b) (distance 'r' a))
