@@ -8,27 +8,19 @@ let distance a b =
   let j = Option.get (List.find_index g colours) in
   if i < j then j - i else j - i + 6
 
-let execute program =
-  let rec aux acc current = function
-    | [] -> acc
-    | next :: tail -> aux (acc + distance current next) next tail
-  in
-  aux 0 'r' program
-
 let pt1 () =
-  let _line =
-    In_channel.with_open_text "inputs/day02.txt" In_channel.input_line
-  in
-  Option.get _line |> String.to_seq |> List.of_seq |> execute |> string_of_int
+  In_channel.with_open_text "inputs/day02.txt" In_channel.input_line
+  |> Option.get
+  |> String.fold_left 
+      (fun (total, current) colour -> (total + distance current colour, colour))
+      (0, 'r')
+  |> fst
+  |> string_of_int
 
 let pt2 () =
-  let _line =
-    In_channel.with_open_text "inputs/day02.txt" In_channel.input_line
-  in
-  Option.get _line
-  |> String.to_seq
-  |> List.of_seq
-  |> List.fold_left
+  In_channel.with_open_text "inputs/day02.txt" In_channel.input_line
+  |> Option.get
+  |> String.fold_left
       (fun acc l ->
         CharMap.update l
           (function
