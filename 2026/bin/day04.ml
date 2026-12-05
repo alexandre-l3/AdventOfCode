@@ -14,21 +14,20 @@ let compare_prefix p q =
 
   let s =
     String.init l (fun i ->
-        if Char.equal p.[i] '?' && Char.equal q.[i] '?' then '?'
-        else if Char.equal p.[i] '?' && not (Char.equal q.[i] '?') then q.[i]
-        else if not (Char.equal p.[i] '?') && Char.equal q.[i] '?' then p.[i]
-        else if Char.equal p.[i] q.[i] then p.[i]
-        else '*')
+      match (p.[i], q.[i]) with
+      | '?', c | c, '?' -> c
+      | a, b when Char.equal a b -> a
+      | _ -> '*')
   in
 
   if String.contains s '*' then Error "not compatible" else Ok s
 
-let rec check_prefix chuck = function
+let rec is_pattern_valid chunk = function
   | [] -> true
   | h :: t ->
-      let res = compare_prefix chuck h in
+      let res = compare_prefix chunk h in
       (match res with
-      | Ok updated_prefix -> check_prefix updated_prefix t
+      | Ok updated_prefix -> is_pattern_valid updated_prefix t
       | Error _ -> false)
 
 let find_min_instruction barcode =
@@ -36,10 +35,10 @@ let find_min_instruction barcode =
   Seq.ints 1
   |> Seq.take n
   |> Seq.map (fun i ->
-         let chunks = chunk_string barcode i in
-         let chunk = List.nth chunks 0 in
-         let tail = List.drop 1 chunks in
-         check_prefix chunk tail)
+    let chunks = chunk_string barcode i in
+    let chunk = List.nth chunks 0 in
+    let tail = List.drop 1 chunks in
+    is_pattern_valid chunk tail)
   |> Seq.find_index (fun x -> x)
   |> Option.get
   |> ( + ) 1
