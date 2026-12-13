@@ -22,7 +22,7 @@ let pt1 =
 let rec find_original_position start seed_length =
   if start <= seed_length then start
   else
-    let d = float_of_int (start - seed_length) in
+    let d = float (start - seed_length) in
     let step = int_of_float (ceil ((sqrt (1.0 +. (8.0 *. d)) -. 1.0) /. 2.0)) in
     let tri n = n * (n + 1) / 2 in
     let offset = start - seed_length - tri (step - 1) in
